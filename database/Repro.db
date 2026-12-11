@@ -1,0 +1,56 @@
+database module Repro exposing
+    ( ThingID(..)
+    , endpoint addThing
+    , endpoint findThing
+    )
+
+import Cookies exposing (Cookies)
+import Rows exposing (..)
+import Security exposing (Unrestricted(..))
+import Table exposing (..)
+import Uuid
+
+
+type alias Thing =
+    { id : ThingID
+    }
+
+
+type ThingID
+    = ThingID Uuid.Uuid
+
+
+things : Table Unrestricted Thing
+things :=
+    table
+        { primary = .id
+        , indexes = []
+        , constraints = []
+        , security =
+            Security.policy
+                { access = \_ _ -> True
+                , insert = \_ _ -> True
+                , update = \_ _ _ -> False
+                , remove = \_ _ -> False
+                }
+        }
+
+
+addThing : Cookies -> Transaction ThingID
+addThing _ =
+    let
+        id :=
+            Uuid.generate ThingID
+
+        () :=
+            insert things Unrestricted { id = id }
+    in
+    Transaction.succeed id
+
+
+findThing : Cookies -> ThingID -> Transaction (Maybe ThingID)
+findThing _ id =
+    access things Unrestricted
+        |> filter (\thing -> thing.id == id)
+        |> map .id
+        |> selectMaybe
