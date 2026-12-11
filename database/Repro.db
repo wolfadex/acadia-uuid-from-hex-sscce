@@ -1,8 +1,8 @@
-database module Repro exposing
-    ( ThingID(..)
-    , endpoint addThing
-    , endpoint findThing
-    )
+database module Repro exposing (ThingID(..), endpoint addThing)
+
+{-| Only here so `acadia make` generates its Elm support modules, among them
+`Acadia.Uuid`, which the tests exercise without a server
+-}
 
 import Cookies exposing (Cookies)
 import Rows exposing (..)
@@ -46,11 +46,3 @@ addThing _ =
             insert things Unrestricted { id = id }
     in
     Transaction.succeed id
-
-
-findThing : Cookies -> ThingID -> Transaction (Maybe ThingID)
-findThing _ id =
-    access things Unrestricted
-        |> filter (\thing -> thing.id == id)
-        |> map .id
-        |> selectMaybe

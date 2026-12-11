@@ -9,23 +9,10 @@ negative one way and positive the other.
 
 ```sh
 acadia make --gen-elm=gen
-elm make src/Main.elm --output elm.js && mv elm.js elm.cjs
-acadia serve --socket=localhost:9179 &
-node run.cjs 9179
+elm-test
 ```
 
-Prints (the UUID is random each time):
-
-```
-added: "8A28C07C-4658-4C39-883F-46D2129CFA2C"
-toHex of the parsed one: Just "8A28C07C-4658-4C39-883F-46D2129CFA2C"
-parsed == added: False                                     <- expected True
-added, as Elm keeps it: Uuid 2317926524 1180191801 2285848274 312277548
-parsed, as Elm keeps it: Just (Uuid -1977040772 1180191801 -2009119022 312277548)
-findThing parsed (the database compares them as the same): Just (Just "8A28C07C-4658-4C39-883F-46D2129CFA2C")
-the database's answer == added: True
-```
-
-The database finds the parsed one, as it compares bytes. Expected: `fromHex`
-and `fromBase64` make each word unsigned (`shiftRightZfBy 0`), as `decode`
-does, so an ID from a URL compares equal to the database's.
+The fuzzer shrinks it to one word of 0x80000000. In an app, an ID from a URL
+then compares unequal to the database's, quietly, though the database finds
+it, as it compares bytes. Expected: `fromHex` and `fromBase64` make each word
+unsigned (`shiftRightZfBy 0`), as `decode` does.
