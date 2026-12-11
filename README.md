@@ -1,12 +1,11 @@
 ## `uuid-from-hex`
 
-A UUID read back from its hex (`Acadia.Uuid.fromHex`, as an ID in a URL is)
+A UUID read back from its hex (e.g. `Acadia.Uuid.fromHex urlID`)
 isn't `==` to the same UUID decoded from the database. `fromHex` (and
 `fromBase64`) put its four 32-bit words together with `Bitwise.or` and
 `shiftLeftBy`, which give signed `Int`s in JavaScript, where `decode` reads
 them with `unsignedInt32`. A word whose first hex digit is 8 or more is
-negative one way and positive the other. Every version 4 UUID has one: its
-fourth group starts with the variant (8 to b).
+negative one way and positive the other.
 
 ```sh
 acadia make --gen-elm=gen
@@ -29,5 +28,4 @@ the database's answer == added: True
 
 The database finds the parsed one, as it compares bytes. Expected: `fromHex`
 and `fromBase64` make each word unsigned (`shiftRightZfBy 0`), as `decode`
-does, so an ID from a URL compares equal to the database's, in a `List.member`
-or a `Dict` key too.
+does, so an ID from a URL compares equal to the database's.
